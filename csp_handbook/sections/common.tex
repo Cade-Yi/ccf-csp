@@ -1,0 +1,102 @@
+\section{考场通用代码与 STL 速查}
+\subsection{C++14 通用框架}
+\lstinputlisting[caption={C++14 基础框架}]{code/common_template.cpp}
+\warn{关闭同步后不要混用 \texttt{cin/cout} 与 \texttt{scanf/printf}；两套缓冲不同，输出次序可能异常。乘法先写 \texttt{1LL*a*b}，累加值、距离、面积优先用 \texttt{long long}。}
+
+\subsection{数据类型与复杂度}
+\begin{tabularx}{\linewidth}{>{\bfseries}p{2.2cm}X X}
+\toprule
+数据规模 & 通常可接受 & 典型选择\\\midrule
+$n\le 20$ & $O(2^n)$ & 状压、枚举子集\\
+$n\le 500$ & $O(n^3)$ & Floyd、三维/区间 DP\\
+$n\le 5\times10^3$ & $O(n^2)$ & 双层 DP、枚举区间\\
+$n\le 2\times10^5$ & $O(n\log n)$ & 排序、树状数组、线段树\\
+$n\le 10^6$ & $O(n)$ & 前缀和、双指针、线性模拟\\\bottomrule
+\end{tabularx}
+
+\begin{multicols}{2}
+\textbf{类型}\par
+\texttt{int}：下标、计数且绝对值不超过 $2.1\times10^9$。\par
+\texttt{long long}：乘积、前缀和、最短路、答案。\par
+\texttt{double}：统计和数值题；相等比较用误差。\par
+\texttt{1LL*a*b}：先把第一个操作数提升为 64 位，避免中间乘积溢出。
+
+\columnbreak
+\textbf{空间}\par
+$10^7$ 个 \texttt{int} 约 38 MiB；$10^7$ 个 \texttt{long long} 约 76 MiB。\par
+\texttt{vector<vector<int> >} 有额外对象开销。深链递归可能栈溢出，必要时改显式栈/BFS。\par
+全局数组默认清零；多组输入仍必须主动重置。
+\end{multicols}
+
+\subsection{高频 STL：定义、复杂度、坑}
+\small
+\begin{longtable}{p{2.3cm}p{6.2cm}p{2.2cm}p{4.2cm}}
+\toprule
+组件 & 常用写法 & 复杂度 & 最易错点\\\midrule
+\endhead
+\texttt{vector} & \texttt{vector<int> a(n); push\_back(x)} & 尾插均摊 $O(1)$ & 扩容使迭代器失效\\
+\texttt{string} & \texttt{s.substr(pos,len); getline(cin,s)} & 子串 $O(len)$ & \texttt{>>} 后先吃换行\\
+\texttt{pair/tuple} & \texttt{make\_pair(a,b); get<0>(t)} & $O(1)$ & C++14 禁止结构化绑定\\
+\texttt{array} & \texttt{array<int,4> a;} & $O(1)$ & 长度必须编译期确定\\
+\texttt{sort} & \texttt{sort(a.begin(),a.end(),cmp)} & $O(n\log n)$ & 比较器必须严格弱序\\
+\texttt{reverse} & \texttt{reverse(l,r)} & $O(n)$ & 右端迭代器不包含\\
+\texttt{unique} & \texttt{a.erase(unique(...),a.end())} & $O(n)$ & 先排序；只移动不删除\\
+\texttt{lower\_bound} & 第一个 \texttt{>=x} & $O(\log n)$ & 区间必须有序\\
+\texttt{upper\_bound} & 第一个 \texttt{>x} & $O(\log n)$ & 与 lower 含义别写反\\
+\texttt{set/multiset} & \texttt{insert/find/erase} & $O(\log n)$ & \texttt{erase(x)} 删除全部同值\\
+\texttt{map} & \texttt{map<K,V> mp; mp[k]} & $O(\log n)$ & \texttt{mp[k]} 会插入\\
+\texttt{unordered\_map} & 哈希计数 & 平均 $O(1)$ & 无序且最坏可退化\\
+\texttt{stack/queue} & \texttt{push/pop/top/front} & $O(1)$ & 取值前检查非空\\
+\texttt{deque} & 两端 \texttt{push/pop} & $O(1)$ & 中间插入仍为 $O(n)$\\
+{\scriptsize\texttt{priority\_queue}} & 默认大根堆 & $O(\log n)$ & 小根堆见下一行\\
+小根堆 & {\scriptsize\texttt{priority\_queue<int,vector<int>,}\newline
+{\scriptsize\texttt{greater<int> >}}} & $O(\log n)$ & 两个 \texttt{>} 之间留空格\\
+\texttt{bitset} & \texttt{bitset<N> b; count()} & 位并行 & $N$ 是编译期常量\\
+数值 & \texttt{accumulate(first,last,0LL)} & $O(n)$ & 初值写 \texttt{0LL}\\
+极值 & \texttt{max\_element/min\_element} & $O(n)$ & 返回迭代器\\
+\bottomrule
+\end{longtable}
+\normalsize
+
+\newpage
+\subsection{输入形式与 C++14 gcd/lcm}
+\begin{multicols}{2}
+\begin{lstlisting}[caption={常见输入形式（C++14）}]
+int n; cin >> n;
+for (int i = 0; i < n; ++i) cin >> a[i];
+
+while (cin >> x) { /* 读到 EOF */ }
+while (cin >> n && n != 0) { /* 多组 */ }
+
+cin.ignore(numeric_limits<streamsize>::max(), '\n');
+getline(cin, line);          // 可含空格
+
+for (int i = 0; i < rows; ++i)
+  for (int j = 0; j < cols; ++j) cin >> grid[i][j];
+
+for (int i = 0; i < m; ++i) {
+  int u, v, w; cin >> u >> v >> w;
+  graph[u].push_back(make_pair(v, w));
+}
+\end{lstlisting}
+\columnbreak
+\begin{lstlisting}[caption={C++14 手写 gcd/lcm}]
+typedef long long ll;
+
+ll gcd_ll(ll a, ll b) {
+    while (b != 0) {
+        ll temp = a % b;
+        a = b;
+        b = temp;
+    }
+    return a;
+}
+
+ll lcm_ll(ll a, ll b) {
+    if (a == 0 || b == 0) return 0;
+    return a / gcd_ll(a, b) * b;
+}
+\end{lstlisting}
+\end{multicols}
+\warn{C++14 不使用 \texttt{std::gcd/std::lcm}；它们从 C++17 才正式提供。}
+\newpage

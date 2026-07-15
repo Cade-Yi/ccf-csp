@@ -1,0 +1,60 @@
+\documentclass[UTF8,a4paper,9pt,fontset=fandol]{ctexart}
+\usepackage[margin=1.55cm,top=1.45cm,bottom=1.55cm,headheight=13pt]{geometry}
+\usepackage{xcolor,listings,fancyhdr,hyperref,longtable,tabularx}
+\usepackage{booktabs,multicol,enumitem,titlesec,needspace,amssymb}
+\definecolor{shade}{gray}{0.94}
+\definecolor{rulegray}{gray}{0.35}
+\hypersetup{colorlinks=false,pdfborder={0 0 0},pdftitle={CCF CSP C++14 考场速查手册}}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{2pt}
+\setlength{\tabcolsep}{4pt}
+\setlist{nosep,leftmargin=1.5em}
+\titlespacing*{\section}{0pt}{0.7em}{0.35em}
+\titlespacing*{\subsection}{0pt}{0.55em}{0.2em}
+\titleformat{\section}{\Large\bfseries}{第\thesection 部分}{0.6em}{}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{CCF CSP C++14 考场速查}
+\fancyhead[R]{\leftmark}
+\fancyfoot[C]{\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+\lstset{
+  language=C++,basicstyle=\ttfamily\fontsize{8.5}{9.5}\selectfont,
+  keywordstyle=\bfseries,commentstyle=\itshape,showstringspaces=false,
+  breaklines=true,breakatwhitespace=true,columns=fullflexible,
+  frame=single,rulecolor=\color{rulegray},backgroundcolor=\color{shade},
+  numbers=left,numberstyle=\tiny,numbersep=5pt,xleftmargin=1.2em,
+  framexleftmargin=1.0em,aboveskip=3pt,belowskip=3pt,
+  captionpos=b,keepspaces=true
+}
+\newcommand{\warn}[1]{\par\noindent\fcolorbox{black}{shade}{\parbox{0.96\linewidth}{\textbf{注意：}#1}}\par}
+\newcommand{\meta}[5]{\textbf{识别：}#1\quad\textbf{适用：}#2\\
+\textbf{时间：}#3\quad\textbf{空间：}#4\\
+\textbf{易错：}#5}
+\begin{document}
+\begin{titlepage}
+  \centering
+  \vspace*{3.2cm}
+  {\Huge\bfseries CCF CSP 考场速查手册\par}
+  \vspace{0.5cm}
+  {\LARGE C++14 · 最近十次认证 · 黑白打印版\par}
+  \vspace{1.1cm}
+  \fcolorbox{black}{shade}{\parbox{0.78\textwidth}{
+  \centering 快速定位 · 直接套用 · 避免失分\\
+  统计范围：第 33--42 次（2024-03-31 至 2026-05-31）\\
+  50 道题；优先保障第 1、2 题与第 3 题实现}}
+  \vfill
+  {\large 编译标准：\texttt{g++ -std=c++14 -O2 -Wall -Wextra}\par}
+  \vspace{0.3cm}
+  {\large 资料核验日期：2026-07-15\par}
+\end{titlepage}
+\pagenumbering{arabic}
+\tableofcontents
+\thispagestyle{fancy}
+\newpage
+\input{sections/common}
+\input{sections/exam_analysis}
+\input{sections/frequency}
+\input{sections/templates}
+\input{sections/checklist}
+\end{document}

@@ -1,0 +1,146 @@
+\section{最高频代码模板}
+本节只收录由最近十次统计支持、且能稳定复用的模板。代码中的输入格式是最小可编译示例；考场须按题意修改。
+
+\subsection{字符串拆分与解析}
+\meta{逗号/路径/字段/协议/模板展开}{整行输入后按分隔符拆分}{$O(L)$}{$O(L)$}{\texttt{>>} 后残留换行；连续分隔符；转义字符。}
+\textbf{相关题：}34-3、35-1/2/3、37-3、38-3、39-3、42-1。
+\lstinputlisting[caption={C++14 字符串拆分}]{code/string_parse.cpp}
+\textbf{修改位置：}分隔符、是否保留空字段、字段转整数/十六进制的函数。\quad
+\textbf{落地测试：}空串、首尾分隔符、连续分隔符、整行含空格。
+\begin{itemize}
+\item 若字段有引号或转义，不能只靠 \texttt{stringstream}，改为逐字符状态机。
+\item 十六进制/二进制协议先统一“高位在前还是低位在前”，再写解析函数。
+\item 解析函数只负责产出结构体，状态更新放到另一函数，便于单测。
+\end{itemize}
+
+\clearpage
+\subsection{自定义排序与去重}
+\meta{排名/多关键字/并列}{比较规则能写成严格弱序}{$O(n\log n)$}{$O(n)$}{比较器用 \texttt{<=}；漏并列；unique 后未 erase。}
+\textbf{相关题：}33-1、33-2、40-1。
+\lstinputlisting[caption={C++14 自定义排序}]{code/sort_unique.cpp}
+\textbf{修改位置：}\texttt{Record} 字段和 \texttt{better()} 的主次关键字。\quad
+\textbf{落地测试：}完全相同、主关键字相同、原顺序是否有要求。
+\begin{itemize}
+\item 比较器相等时必须返回 \texttt{false}；不能写 \texttt{>=} 或 \texttt{<=}。
+\item 若题意要求保持原相对顺序，用 \texttt{stable\_sort} 或记录输入编号。
+\item 去重前必须排序；\texttt{unique} 的返回值是新逻辑结尾。
+\end{itemize}
+
+\clearpage
+\subsection{一维前缀和}
+\meta{静态区间和/大量查询}{数组不修改或可离线}{$O(n+q)$}{$O(n)$}{\texttt{prefix[0]=0}；答案 \texttt{prefix[r]-prefix[l-1]}；用 long long。}
+\textbf{相关题：}36-2；多道后两题的部分分。
+\lstinputlisting[caption={C++14 一维前缀和}]{code/prefix_sum.cpp}
+\textbf{修改位置：}值类型、区间是0基还是1基、查询公式。\quad
+\textbf{落地测试：}$[1,1]$、$[1,n]$、全零、负数数组。
+\begin{itemize}
+\item 二维版写成 \texttt{s[i][j]=a+s[i-1][j]+s[i][j-1]-s[i-1][j-1]}。
+\item 矩形查询画四块容斥图，固定左上/右下参数顺序。
+\item 有在线修改时前缀和失效，改用树状数组或线段树。
+\end{itemize}
+
+\clearpage
+\subsection{一维差分}
+\meta{多次区间加/最后统一输出}{离线区间修改}{$O(n+q)$}{$O(n)$}{在 \texttt{r+1} 处减；数组多开两格；最后前缀恢复。}
+\textbf{相关题：}33-5、39-2（二维版同理）。
+\lstinputlisting[caption={C++14 一维差分}]{code/difference.cpp}
+\textbf{修改位置：}初始数组构造、修改操作、恢复后是否继续做前缀。\quad
+\textbf{落地测试：}单点、全区间、相邻区间、$r=n$。
+\begin{itemize}
+\item 二维差分对矩形四角做 $+,-,-,+$，最后横纵各前缀一次。
+\item 修改值可为负；差分数组和恢复值都优先用 \texttt{long long}。
+\item 若每次修改后立即查询，离线差分不适用。
+\end{itemize}
+
+\clearpage
+\subsection{二分答案}
+\meta{最大化最小值/最小化最大值/“最多入住”}{可行性随答案单调}{$O(F\log V)$}{$O(n)$}{先证明单调性；中点溢出；返回边界；除法向上取整。}
+\textbf{相关题：}42-2；第4、5题常见部分分模型。
+\lstinputlisting[caption={C++14 二分答案}]{code/binary_search.cpp}
+\textbf{修改位置：}\texttt{feasible()}、初始上下界、求最小可行还是最大可行。\quad
+\textbf{落地测试：}答案在两端、只有一个候选、判定恰好等号。
+\begin{itemize}
+\item 先写一句单调性：答案增大时，\texttt{feasible} 由假变真还是由真变假。
+\item 求最大可行常用上取中点，避免 \texttt{left=middle} 死循环。
+\item 判定内累计超过限制即可提前返回，降低常数并防溢出。
+\end{itemize}
+
+\clearpage
+\subsection{网格 BFS 最短路}
+\meta{无权最短路/最少步数/网格}{每条边权相同}{$O(nm)$}{$O(nm)$}{入队时标记；起点障碍；方向数组；不可达输出。}
+\textbf{相关题：}36-4；图遍历类部分分。
+\lstinputlisting[caption={C++14 网格 BFS}]{code/bfs.cpp}
+\textbf{修改位置：}起点/终点、方向数、障碍条件、距离初值。\quad
+\textbf{落地测试：}起终点相同、不可达、单行网格、边界贴墙。
+
+\clearpage
+\subsection{DFS 与连通块}
+\meta{连通块/子树/遍历所有点}{图规模允许递归深度}{$O(n+m)$}{$O(n+m)$}{无向边加两次；图可能不连通；深链栈溢出。}
+\textbf{相关题：}33-5、41-5；多道图题子任务。
+\lstinputlisting[caption={C++14 DFS 连通块}]{code/dfs.cpp}
+\textbf{修改位置：}有向/无向加边、进入/退出节点时的统计、父节点参数。\quad
+\textbf{落地测试：}孤立点、多个分量、链状图；深链改迭代。
+
+\clearpage
+\subsection{Dijkstra}
+\meta{非负边/最短延迟/最小费用}{边权非负}{$O((n+m)\log n)$}{$O(n+m)$}{过期堆元素；距离 long long；重边；不连通。}
+\textbf{相关题：}35-4、38-4。
+\lstinputlisting[caption={C++14 Dijkstra}]{code/dijkstra.cpp}
+\textbf{修改位置：}有向边、起点、目标、权值类型。\quad
+\textbf{落地测试：}重边、自环、不连通、距离超过 \texttt{int}。
+
+\clearpage
+\subsection{并查集}
+\meta{动态合并/询问是否连通}{只关心集合归属}{$O((n+q)\alpha(n))$}{$O(n)$}{路径压缩；按大小合并；节点编号范围。}
+\textbf{相关题：}树/图合并类后两题的基础与部分分。
+\lstinputlisting[caption={C++14 并查集}]{code/dsu.cpp}
+\textbf{修改位置：}节点范围、合并时需要附带维护的信息。\quad
+\textbf{落地测试：}重复合并、自己连自己、合并后多级路径压缩。
+\begin{itemize}
+\item 只有“合并+连通性”时才优先并查集；删除边或路径信息需换模型。
+\item 附带维护集合大小/权值时，只在两个根真正合并后更新。
+\item 离散化后别混用原编号与压缩编号。
+\end{itemize}
+
+\clearpage
+\subsection{拓扑排序}
+\meta{依赖关系/先后顺序/判环}{有向无环图或需检测环}{$O(n+m)$}{$O(n+m)$}{只统计有效边；重边影响入度；结果少于 n 即有环。}
+\textbf{相关题：}任务依赖、资源关系类部分分。
+\lstinputlisting[caption={C++14 字典序最小拓扑序}]{code/topological_sort.cpp}
+\textbf{修改位置：}是否需要字典序（否则用 \texttt{queue}）、边的方向、输出格式。\quad
+\textbf{落地测试：}空边、多个零入度点、重边、环。
+
+\clearpage
+\subsection{0/1 背包（完全背包改循环方向）}
+\meta{容量/预算/每项至多一次}{目标可由容量状态表示}{$O(nm)$}{$O(m)$}{0/1 倒序；完全背包正序；不可达状态初始化。}
+\textbf{相关题：}37-2（完全背包）、41-2（0/1背包变种）。
+\lstinputlisting[caption={C++14 0/1 背包}]{code/knapsack.cpp}
+\textbf{修改位置：}完全背包把容量改为正序；恰好装满时将不可达置负无穷。\quad
+\textbf{落地测试：}容量0、物品超重、重复选择是否允许。
+\begin{itemize}
+\item 0/1 倒序保证每件物品本轮最多使用一次；正序会变成完全背包。
+\item 计数型、最小值型和最大值型 DP 的初值不同，先写状态定义。
+\item 总价值可能溢出 \texttt{int}；不可达负无穷加值前先判断。
+\end{itemize}
+
+\clearpage
+\subsection{树状数组}
+\meta{单点加/前缀和/区间和/DFS序}{操作可转为前缀统计}{$O((n+q)\log n)$}{$O(n)$}{下标必须从1开始；\texttt{i += i\&-i}；数据类型。}
+\textbf{相关题：}33-5；离线统计类第四、第五题。
+\lstinputlisting[caption={C++14 树状数组}]{code/fenwick.cpp}
+\textbf{修改位置：}单点加/区间差分模式、数据类型、离散化后的下标。\quad
+\textbf{落地测试：}索引1和n、负增量、前缀0、累计溢出。
+\begin{itemize}
+\item 单点加区间和是基础；区间加单点查可在差分数组上建树状数组。
+\item \texttt{index=0} 会造成死循环，压缩编号必须从1开始。
+\item 需要区间最值或复杂合并信息时改用线段树。
+\end{itemize}
+
+\clearpage
+\subsection{线段树：区间加、区间和}
+\meta{区间修改与查询交错}{合并信息满足结合律}{$O((n+q)\log n)$}{$O(n)$}{懒标记长度；push 时机；数组开4倍；左右端点。}
+\textbf{相关题：}33-4、41-4；第40次T5等高级题的基础组件。
+\lstinputlisting[caption={C++14 懒标记线段树}]{code/segment_tree.cpp}
+\textbf{修改位置：}\texttt{sum} 可替换为最值/计数；同步修改 \texttt{apply/push/merge}。\quad
+\textbf{落地测试：}单点、全区间、交叠修改、先改后查、连续懒标记。
+\newpage
